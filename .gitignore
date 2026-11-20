@@ -2,3 +2,7 @@
 build/
 dist/
 yona.egg-info
+install/dist/
+deploy/compose/.env
+deploy/compose/secrets/*
+!deploy/compose/secrets/.gitignore
