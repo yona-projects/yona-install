@@ -139,6 +139,10 @@ flow_ask_install() {
   local os type methods pkg svc
   os="$(ans_get env.os linux)"
   pkg="$(ans_get env.pkg none)"
+  # JDK가 없고 배포본 패키지로 설치할 수 있으면 설치할지 묻는다(이관은 미리 있어야 한다)
+  if [ "$(ans_get env.mode)" != "migrate" ] && yi_package_java >/dev/null && ! pf_java >/dev/null; then
+    ask_yesno install_jdk prompt.install_jdk true || return 2
+  fi
   ask_yesno service.register prompt.service true || return 2
   svc="$(ans_get service.register false)"
   ask_text install_dir prompt.install_dir "$(default_install_dir "$os" "$svc")" || return 2

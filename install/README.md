@@ -4,7 +4,8 @@ Yona v2를 Linux, macOS(셸)와 Windows(PowerShell)에 설치, 업그레이드, 
 
 ## 실행
 
-저장소를 내려받아 이 폴더에서 실행한다. 일반 사용자로 시작하고 관리자 권한이 필요한 단계에서만 `sudo`(Windows는 UAC)로 올린다.
+한 줄로 시작하려면 `curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash`를 실행한다. 옵션은 `| bash -s -- install --yes ...`처럼 뒤에 준다.
+저장소를 내려받아 이 폴더에서 실행해도 된다. 일반 사용자로 시작하고 관리자 권한이 필요한 단계에서만 `sudo`(Windows는 UAC)로 올린다.
 
 ```bash
 ./yona-install.sh help
@@ -20,7 +21,7 @@ Yona v2를 Linux, macOS(셸)와 Windows(PowerShell)에 설치, 업그레이드, 
 
 ## Java
 
-Yona v2에는 Java 25 이상이 필요하다. 없으면 설치할지 묻고 배포본 패키지로 설치한다(비대화형은 `--install-jdk`).
+Yona v2에는 Java 25 이상이 필요하다. Linux에 없으면 설치할지 묻고 배포본 패키지로 설치한다(비대화형은 `--install-jdk`). macOS와 Windows, v1.6 이관에서는 미리 설치해 둔다.
 RHEL 8 계열(AlmaLinux 8, Rocky Linux 8)의 저장소에는 Java 25가 없으므로 [Eclipse Temurin 25](https://adoptium.net/temurin/releases/?version=25)를 먼저 설치하고 `JAVA_HOME`으로 알려 준다.
 
 ## 폐쇄 환경

@@ -42,6 +42,13 @@ base_h2() { echo --yes --dry-run --offline=false --version=v2.0.0 --install-dir=
   [ ! -e "$TMP_DIR/home/yona-data" ]
 }
 
+@test "JDK가 없어도 --install-jdk이면 계획에 JDK 설치가 들어간다" {
+  printf 'ID=ubuntu\nID_LIKE=debian\n' > "$TMP_DIR/os-release"
+  YI_UNAME=Linux YI_OS_RELEASE="$TMP_DIR/os-release" YI_NO_PATH_JAVA=1 JAVA_HOME="" YI_JVM_DIR="$TMP_DIR/jvm" run "$YI" install $(base_h2) --install-jdk
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Install the JDK"* ]]
+}
+
 @test "계획에서 관리자 권한이 필요한 단계에 [sudo]가 붙는다" {
   run "$YI" install --yes --dry-run --version=v2.0.0 --install-dir=/opt/yona-x --data-dir=/var/lib/yona-x --service=true --db=h2 --port=58124
   [[ "$output" == *"[sudo]"* ]]

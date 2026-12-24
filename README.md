@@ -8,7 +8,18 @@ Yona v2를 **Linux, macOS(셸)와 Windows(PowerShell)에 설치**하는 프로�
 
 ## 설치
 
-`curl`과 Java 25 이상이 필요합니다. Java가 없으면 설치할지 묻습니다.
+`curl`과 Java 25 이상이 필요합니다. Java가 없으면 Linux에서는 설치할지 묻고, macOS와 Windows에서는 미리 설치해야 합니다.
+
+```bash
+# Linux, macOS
+curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash
+```
+```powershell
+# Windows(PowerShell)
+irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1 | iex
+```
+
+최신 릴리스의 설치 프로그램을 받아 SHA-256을 확인한 뒤 실행합니다. 내용을 먼저 읽어 보려면 저장소를 내려받아 실행하세요.
 
 ```bash
 # Linux, macOS: 일반 사용자로 시작해 관리자 권한이 필요한 단계에서만 sudo로 올린다
@@ -50,7 +61,7 @@ cd yona-install
 BATS_BIN=/path/to/bats YONA_JAR=/path/to/yona.jar install/test/run-all.sh   # shellcheck, bats, bash 3.2, Pester, 통합 시험
 ```
 
-시험하지 못한 것(Windows와 macOS 실기, 시스템 패키지 DB, systemd 재부팅, 실제 v1.6 이관)은 [docs/install-scripts.md](docs/install-scripts.md)의 3절에 있습니다.
+시험하지 못한 것(Windows와 macOS 실기, dnf와 MariaDB 시스템 패키지, systemd 재부팅, 실제 v1.6 이관)은 [docs/install-scripts.md](docs/install-scripts.md)의 3절에 있습니다.
 
 ## 라이선스
 Yona와 같은 Apache License 2.0을 따릅니다.
@@ -67,7 +78,18 @@ They do fresh installs, upgrades, v1.6 migrations and removal, interactively or 
 
 ## Install
 
-`curl` and Java 25 or later are required. The installer offers to install Java if it is missing.
+`curl` and Java 25 or later are required. If Java is missing, the installer offers to install it on Linux; on macOS and Windows install it first.
+
+```bash
+# Linux, macOS
+curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash
+```
+```powershell
+# Windows (PowerShell)
+irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1 | iex
+```
+
+This downloads the installer of the latest release, checks its SHA-256 and runs it. To read the scripts first, clone the repository and run it from there.
 
 ```bash
 # Linux, macOS: starts as a normal user and uses sudo only for steps that need it
@@ -106,7 +128,7 @@ See [install/README.md](install/README.md) for usage, [docs/design.md](docs/desi
 ## Tests and limits
 
 `install/test/run-all.sh` runs shellcheck, bats, a bash 3.2 compatibility check, Pester and (with `YONA_JAR`) container integration tests.
-Not verified: real Windows and macOS hosts, system-package database installs, systemd reboots, a real v1.6 migration (see section 3 of [docs/install-scripts.md](docs/install-scripts.md)).
+Not verified: real Windows and macOS hosts, dnf and MariaDB system packages, systemd reboots, a real v1.6 migration (see section 3 of [docs/install-scripts.md](docs/install-scripts.md)).
 
 ## License
 Apache License 2.0, same as Yona.

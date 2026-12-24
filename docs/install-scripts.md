@@ -57,18 +57,19 @@ updated: 2026-12-24
 | docker compose | 릴리스 jar로 만든 이미지로 PostgreSQL, MariaDB, H2 구성을 각각 `docker compose up -d` | 세 구성 모두 healthy, 환영 화면 확인 |
 | Helm | minikube(쿠버네티스 1.37)에 PostgreSQL과 ingress-nginx를 두고 배포 이름 `yona`로 설치 | HTTPS 인그레스로 관리자 설정, 재시작, 로그인, 프로젝트 만들기, 20MB `git push`, 내장 SSH(NodePort) 복제 통과 |
 | 설치 프로그램 | `eclipse-temurin:25-jre`의 일반 사용자로 rc2 jar 설치(폐쇄 환경 방식, H2), 시작, 상태 확인, 같은 버전 감지, 중지, 제거 | 통과 |
+| 한 줄 설치 | systemd가 도는 Ubuntu 24.04에서 `curl ... \| bash`로 Java 25, PostgreSQL 16(패키지), Yona 서비스 설치, 상태 확인, 제거 | 통과 |
 
-이 시험이 잡은 결함(고쳤다): 2.0.0-rc2는 Java 25가 필요한데 이미지와 설치 프로그램이 21을 쓰던 문제, Java 25 기본 이미지에 `curl`이 없어 상태 검사가 늘 실패하던 문제, 서비스 계정 토큰이 `/run/secrets`의 비밀번호 볼륨과 겹쳐 파드가 시작하지 못하던 문제, 서비스 이름이 `yona`이면 `YONA_PORT` 환경 변수가 `yona.port` 설정으로 읽혀 시작하지 못하던 문제, 비밀번호 파일을 600으로 두라는 안내 때문에 비루트 컨테이너가 읽지 못하던 문제, `curl`이 없는 서버에서 상태 확인을 끝까지 기다린 뒤 이유 없이 설치를 되돌리던 문제(이제 사전 점검에서 알린다).
+이 시험이 잡은 결함(고쳤다): 2.0.0-rc2는 Java 25가 필요한데 이미지와 설치 프로그램이 21을 쓰던 문제, Java 25 기본 이미지에 `curl`이 없어 상태 검사가 늘 실패하던 문제, 서비스 계정 토큰이 `/run/secrets`의 비밀번호 볼륨과 겹쳐 파드가 시작하지 못하던 문제, 서비스 이름이 `yona`이면 `YONA_PORT` 환경 변수가 `yona.port` 설정으로 읽혀 시작하지 못하던 문제, 비밀번호 파일을 600으로 두라는 안내 때문에 비루트 컨테이너가 읽지 못하던 문제, `curl`이 없는 서버에서 상태 확인을 끝까지 기다린 뒤 이유 없이 설치를 되돌리던 문제(이제 사전 점검에서 알린다), `--install-jdk`를 줘도 사전 점검이 막고 대화형에서 묻지 않던 문제, 관리자의 umask가 077이면 서비스 계정이 설치 폴더와 jar를 읽지 못하던 문제, 되돌린 뒤에도 설치 기록이 남아 다시 설치할 수 없던 문제.
 
 시험이 잡은 실제 결함(고쳤다): `msg`의 `&` 치환, `$( )` 안의 `case`(bash 3.2), systemd의 `$` 해석, MariaDB 초기화 경쟁 상태, 컨테이너 DB의 바깥 포트가 안쪽 포트를 바꾸던 문제, 이관의 `application.properties`가 설치되지 않던 문제, PowerShell StrictMode의 초기화되지 않은 변수, compose YAML의 콜론.
 
 ## 3. 시험하지 못한 것 (구현 전에 알고 있어야 한다)
 
 - **Windows 실기와 macOS 실기**: 관리자 확인, UAC 격상, WinSW 서비스 등록, `LocalService` 계정, PowerShell 5.1, Mac의 `launchctl`, `SUDO_USER`, SDKMAN. Windows 전용 코드는 문법과 렌더링까지만 시험했다. `irm | iex`의 UAC 재실행도 확인하지 못했다.
-- **시스템 패키지로 DB 설치**(apt, dnf): 명령은 만들지만 systemd가 있는 환경에서 실행하지 못했다. MariaDB의 `root` 비밀번호 인증 전환 SQL도 확인하지 못했다.
+- **시스템 패키지로 DB 설치**: apt의 PostgreSQL은 2-1절에서 확인했다. dnf와 MariaDB 패키지는 실행하지 못했고, MariaDB의 `root` 비밀번호 인증 전환 SQL도 확인하지 못했다.
 - **systemd, `systemctl reload`와 부팅 자동 시작, 재부팅 시험**: 컨테이너에는 systemd가 없어 `systemctl`은 가짜로 시험했다. 시스템 sshd 연동의 실제 reload와 접속도 확인하지 못했다(드롭인과 `sshd -t`는 네 배포본에서 확인했다).
 - **시스템 sshd 연동에 필요한 `yona-ssh` 실행 파일과 Windows의 WinSW**는 아직 릴리스 자산이 아니다. 각각 `--ssh-helper`, 같은 폴더의 파일로 준다.
 - **v1.6 이관의 실제 실행**: 이관 스크립트는 가짜로 시험했다. 진짜 v1.6 데이터로 처음부터 끝까지는 돌리지 못했다(`v16-migration-guide.md`의 리허설은 이관 스크립트 자체의 시험이다).
 - **SQL Server와 Cubrid의 컨테이너 설치**: 환경 파일과 SQL은 만들고 렌더링을 시험했지만 실제 컨테이너로 끝까지 돌리지 못했다. Cubrid의 데이터베이스 생성은 이미지의 환경 변수(`CUBRID_DB`)에 기댄 가정이다.
 - **`podman compose` 호환**: 도구가 없어 하지 못했다.
-- **외부 접속이 필요한 부분**: GitHub 릴리스 API와 `ghcr.io` 게시는 실제로 해 보지 않았다(가짜 릴리스와 로컬 이미지로 시험). 지금 릴리스에는 jar만 있어 릴리스 절차가 설치 묶음(`build-release.sh`의 산출물), 이관 스크립트, H2 변환기를 자산으로 올려야 한다.
+- **외부 접속이 필요한 부분**: GitHub 릴리스 API와 `ghcr.io` 게시는 실제로 해 보지 않았다(가짜 릴리스와 로컬 이미지로 시험). v1.6 이관을 설치 프로그램으로 하려면 이관 스크립트와 H2 변환기도 릴리스 자산으로 올려야 한다.

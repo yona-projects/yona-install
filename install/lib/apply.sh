@@ -56,6 +56,8 @@ _yi_apply_header() {
 # Yona 설치 적용 스크립트: yona-install이 만들었다. 관리자 권한이 필요한 단계를 모아 한 번에 실행한다.
 # 사용법: apply.sh [apply|rollback]
 set -u
+# 관리자의 umask가 077이면 서비스 계정이 설치 폴더에 들어가지 못한다. 비밀 값 파일은 준비할 때의 권한(600)이 그대로 복사된다.
+umask 022
 EOS
   printf 'STAGE=%q\n' "$(ans_get env.stage)"
   printf 'RECORD_DIR=%q\n' "$(ans_get env.record_dir)"
@@ -159,9 +161,10 @@ EOS
 # JDK를 패키지로 설치한다(설치자가 동의했을 때).
 _yi_apply_jdk() {
   case "$(ans_get env.pkg apt)" in
-    apt) printf '\nstep jdk\nDEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-25-jre-headless || die jdk\n' ;;
+    apt) printf '\nstep jdk\napt-get update || die jdk\nDEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-25-jre-headless || die jdk\n' ;;
     dnf) printf '\nstep jdk\ndnf install -y java-25-openjdk-headless || die jdk\n' ;;
   esac
+  printf '[ -x "%s" ] || die jdk\n' "$(ans_get env.java)"
 }
 
 # 컨테이너로 DB를 설치한다. 컨테이너의 초기화 중에는 소켓 전용 임시 서버가 먼저 떠서 ping이 성공하므로, 기다림과 SQL 실행은 TCP(127.0.0.1)로 한다.
@@ -289,6 +292,8 @@ EOS
 # 설치 기록(`install.rec`)을 쓴다. 제거와 "이미 설치됨" 판단, 업그레이드가 이 파일을 읽는다.
 _yi_apply_record() {
   printf '\nstep record\n'
+  # 되돌렸는데 기록이 남으면 다음 실행이 "이미 설치됨"으로 끝난다
+  printf 'j_add "rm -f $(printf %%q "$RECORD_DIR/install.rec")"\n'
   printf '{\n'
   printf '  echo version=%s\n' "$(ans_get version)"
   printf '  echo install_dir=%s\n' "$(ans_get install_dir)"

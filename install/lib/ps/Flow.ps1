@@ -371,6 +371,8 @@ function New-YiApplyScript {
     }
     $s.Add("  Write-Host '[yona-install] record'")
     $recLines = @("version=$(Get-YiAnswer 'version')", "install_dir=$install", "data_dir=$data", "service=$(Get-YiAnswer 'service.register' 'false')", 'os=windows', "db_type=$(Get-YiAnswer 'db.type')", "db_install=$(Get-YiAnswer 'db.install')", "db_method=$(Get-YiAnswer 'db.method')", "ssh_mode=$(Get-YiAnswer 'ssh.mode' 'none')")
+    # 되돌렸는데 기록이 남으면 다음 실행이 "이미 설치됨"으로 끝난다
+    $s.Add('  Add-Undo "Remove-Item -Force ''$RecordDir\install.rec''"')
     $s.Add('  Set-Content -Path (Join-Path $RecordDir ''install.rec'') -Encoding UTF8 -Value @(' + (($recLines | ForEach-Object { "'" + $_.Replace("'", "''") + "'" }) -join ', ') + ')')
     $s.Add("  Write-Host '[yona-install] done'")
     $s.Add('} catch {')

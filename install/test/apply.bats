@@ -147,3 +147,29 @@ teardown() { teardown_tmp; }
   [[ "$out" == *'cp "$STAGE"/conf/* "$INSTALL_DIR/conf/"'* ]]
   [[ "$out" == *"conf/application.properties"* ]]
 }
+
+@test "관리자의 umask가 077이어도 서비스 계정이 설치 폴더에 들어갈 수 있고 비밀 값은 소유자만 읽는다" {
+  ans_set service.register false
+  mkdir -p "$TMP_DIR/stage/conf" "$TMP_DIR/stage/bin"
+  printf 'jar' > "$TMP_DIR/stage/yona.jar"; printf 'a: 1\n' > "$TMP_DIR/stage/conf/application.yml"
+  ( umask 077; printf 'p=1\n' > "$TMP_DIR/stage/conf/secrets.properties" )
+  printf '#!/bin/sh\n' > "$TMP_DIR/stage/bin/yona-start.sh"
+  render_apply_script > "$TMP_DIR/apply.sh"
+  ( umask 077; bash "$TMP_DIR/apply.sh" )
+  [ "$(stat -c %a "$TMP_DIR/opt/yona")" = "755" ]
+  [ "$(stat -c %a "$TMP_DIR/opt/yona/yona.jar")" = "644" ]
+  [ "$(stat -c %a "$TMP_DIR/opt/yona/conf/secrets.properties")" = "600" ]
+}
+
+@test "되돌리면 설치 기록도 지워 다시 설치할 수 있다" {
+  ans_set service.register false
+  mkdir -p "$TMP_DIR/stage/conf" "$TMP_DIR/stage/bin"
+  printf 'jar' > "$TMP_DIR/stage/yona.jar"; printf 'a: 1\n' > "$TMP_DIR/stage/conf/application.yml"
+  printf '#!/bin/sh\n' > "$TMP_DIR/stage/bin/yona-start.sh"
+  render_apply_script > "$TMP_DIR/apply.sh"
+  bash "$TMP_DIR/apply.sh"
+  [ -f "$TMP_DIR/rec/install.rec" ]
+  bash "$TMP_DIR/apply.sh" rollback
+  [ ! -e "$TMP_DIR/opt/yona" ]
+  [ ! -e "$TMP_DIR/rec/install.rec" ]
+}

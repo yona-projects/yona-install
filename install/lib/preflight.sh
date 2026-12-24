@@ -25,8 +25,19 @@ _yi_java_major() {
   java_major_of "$("$1" -version 2>&1 | head -1)"
 }
 
+# 배포본 패키지가 JDK를 설치하는 경로이다. 서비스 파일에는 절대 경로를 쓰므로 설치하기 전에 정한다. 패키지로 설치할 수 없으면 실패한다.
+yi_package_java() {
+  [ "$(ans_get env.os linux)" = "linux" ] || return 1
+  case "$(ans_get env.pkg none)" in
+    apt) printf '%s/java-%s-openjdk-%s/bin/java' "${YI_JVM_DIR:-/usr/lib/jvm}" "$YI_MIN_JAVA" "$(dpkg --print-architecture 2>/dev/null || echo amd64)" ;;
+    dnf) printf '%s/jre-%s-openjdk/bin/java' "${YI_JVM_DIR:-/usr/lib/jvm}" "$YI_MIN_JAVA" ;;
+    *) return 1 ;;
+  esac
+}
+
 # JDK 25 이상을 찾는다. 후보는 `env.java`, `JAVA_HOME`, PATH의 java, SDKMAN의 현재 JDK이다.
 # 찾으면 경로를 `env.java`에 담고 `env.need_jdk`를 false로 둔다. 없으면 FAIL을 출력한다.
+# 설치에 동의했고 배포본 패키지로 설치할 수 있으면 통과한다. 이관은 이관 스크립트가 JDK를 먼저 쓰므로 미리 있어야 한다.
 pf_java() {
   local cand path major best=""
   for cand in "$(ans_get env.java)" "${JAVA_HOME:+$JAVA_HOME/bin/java}" "$([ "${YI_NO_PATH_JAVA:-}" = "1" ] || command -v java 2>/dev/null)" "${HOME:-}/.sdkman/candidates/java/current/bin/java"; do
@@ -42,6 +53,10 @@ pf_java() {
     best="$major"
   done
   ans_set env.need_jdk true
+  if [ "$(ans_get install_jdk)" = "true" ] && [ "$(ans_get env.mode)" != "migrate" ] && path="$(yi_package_java)"; then
+    ans_set env.java "$path"
+    return 0
+  fi
   if [ -n "$best" ]; then
     printf 'FAIL|java|JDK %s found, but %s or later is required\n' "$best" "$YI_MIN_JAVA"
   else

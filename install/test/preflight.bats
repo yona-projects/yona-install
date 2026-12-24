@@ -52,6 +52,31 @@ stub() { # 이름 본문
   [[ "$output" == *"FAIL|java|"* ]]
 }
 
+@test "JDK 설치에 동의했으면 통과하고 설치될 경로를 절대 경로로 정한다" {
+  # 이 컴퓨터에 같은 패키지가 설치되어 있을 수 있어 빈 폴더를 본다
+  export YI_NO_PATH_JAVA=1 JAVA_HOME="" YI_JVM_DIR="$TMP_DIR/jvm"
+  ans_set install_jdk true; ans_set env.os linux
+  ans_set env.pkg apt
+  pf_java
+  [ "$(ans_get env.need_jdk)" = "true" ]
+  [[ "$(ans_get env.java)" == "$TMP_DIR/jvm/java-25-openjdk-"*/bin/java ]]
+  pf_java   # 점검은 여러 번 불린다
+  [ "$(ans_get env.need_jdk)" = "true" ]
+  ans_set env.java ""; ans_set env.pkg dnf
+  pf_java
+  [ "$(ans_get env.java)" = "$TMP_DIR/jvm/jre-25-openjdk/bin/java" ]
+}
+
+@test "패키지로 설치할 수 없는 환경과 이관에서는 동의해도 JDK가 미리 있어야 한다" {
+  export YI_NO_PATH_JAVA=1 JAVA_HOME=""
+  ans_set install_jdk true; ans_set env.os mac; ans_set env.pkg brew
+  run pf_java
+  [ "$status" -ne 0 ]
+  ans_set env.os linux; ans_set env.pkg apt; ans_set env.mode migrate
+  run pf_java
+  [ "$status" -ne 0 ]
+}
+
 @test "SDKMAN의 JDK도 찾는다" {
   mkdir -p "$HOME/.sdkman/candidates/java/current/bin"
   printf '#!/bin/sh\necho "openjdk version \\"25.0.5\\" 2026-07-21" >&2\n' > "$HOME/.sdkman/candidates/java/current/bin/java"
