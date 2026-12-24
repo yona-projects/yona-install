@@ -6,19 +6,24 @@ Yona v2를 **Linux, macOS(셸)와 Windows(PowerShell)에 설치**하는 프로�
 신규 설치, 업그레이드, v1.6 이관, 제거를 질문에 답하며 진행하고, 비대화형으로도 실행할 수 있습니다.
 (예전의 Python 설치 도구 "Yonafi"는 Yona v1.x용이어서 이 프로그램으로 대신했습니다. 옛 코드는 커밋 `0131390`까지의 이력에 있습니다.)
 
-## 한 줄 설치
+## 설치
+
+`curl`과 Java 25 이상이 필요합니다. Java가 없으면 설치할지 묻습니다.
 
 ```bash
 # Linux, macOS: 일반 사용자로 시작해 관리자 권한이 필요한 단계에서만 sudo로 올린다
-curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash
+git clone https://github.com/yona-projects/yona-install.git
+cd yona-install
+./install/yona-install.sh install
 ```
 ```powershell
 # Windows(PowerShell): 관리자 권한이 필요한 단계에서만 UAC로 올린다
-irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1 | iex
+git clone https://github.com/yona-projects/yona-install.git
+cd yona-install
+.\install\yona-install.ps1 install
 ```
 
-받아서 읽어 본 뒤 실행하려면 이 저장소의 [`install/`](install/)을 내려받아 `./install/yona-install.sh`(Windows는 `.\install\yona-install.ps1`)를 실행하세요.
-한 줄 설치는 릴리스에 설치 묶음(`yona-install.tar.gz`, `yona-install.zip`)과 부트스트랩이 자산으로 올라간 버전부터 쓸 수 있습니다(`install/build-release.sh`가 만든다).
+먼저 `install --dry-run`으로 무엇을 할지 볼 수 있습니다(아무것도 설치하지 않습니다).
 
 ## 할 수 있는 것
 
@@ -60,19 +65,24 @@ Installer scripts and container deployment files for **Yona v2 on Linux, macOS (
 They do fresh installs, upgrades, v1.6 migrations and removal, interactively or non-interactively.
 (The old Python tool "Yonafi" targeted Yona v1.x and was replaced; it remains in the history up to commit `0131390`.)
 
-## One-line install
+## Install
+
+`curl` and Java 25 or later are required. The installer offers to install Java if it is missing.
 
 ```bash
 # Linux, macOS: starts as a normal user and uses sudo only for steps that need it
-curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash
+git clone https://github.com/yona-projects/yona-install.git
+cd yona-install
+./install/yona-install.sh install
 ```
 ```powershell
 # Windows (PowerShell): uses UAC only for steps that need it
-irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1 | iex
+git clone https://github.com/yona-projects/yona-install.git
+cd yona-install
+.\install\yona-install.ps1 install
 ```
 
-To read the scripts first, download [`install/`](install/) and run `./install/yona-install.sh` (`.\install\yona-install.ps1` on Windows).
-The one-line install works from releases that attach the installer bundle (`yona-install.tar.gz`, `yona-install.zip`) and the bootstrap scripts as assets (built by `install/build-release.sh`).
+Run `install --dry-run` first to see the plan without installing anything.
 
 ## Features
 

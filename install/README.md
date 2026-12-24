@@ -2,26 +2,14 @@
 
 Yona v2를 Linux, macOS(셸)와 Windows(PowerShell)에 설치, 업그레이드, 제거하고 v1.6에서 이관한다. 설계와 결정은 [`docs/design.md`](../docs/design.md)와 [`docs/install-scripts.md`](../docs/install-scripts.md)에 있다.
 
-## 한 줄 설치
+## 실행
 
-```bash
-# Linux, macOS: 일반 사용자로 시작하고 관리자 권한이 필요한 단계에서만 sudo로 올린다
-curl -fsSL https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh | bash
-# 받아서 읽어 보고 실행하려면
-curl -fsSLO https://github.com/yona-projects/yona/releases/latest/download/bootstrap.sh && less bootstrap.sh && bash bootstrap.sh
-```
-
-```powershell
-# Windows(PowerShell): 관리자 권한이 필요한 단계에서만 UAC로 올린다
-irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1 | iex
-```
-
-## 직접 실행
+저장소를 내려받아 이 폴더에서 실행한다. 일반 사용자로 시작하고 관리자 권한이 필요한 단계에서만 `sudo`(Windows는 UAC)로 올린다.
 
 ```bash
 ./yona-install.sh help
 ./yona-install.sh install --dry-run        # 계획만 보인다(아무것도 설치하지 않는다)
-./yona-install.sh install --yes --version=v2.0.0 --service=true --db=postgresql --db-install=together \
+./yona-install.sh install --yes --version=v2.0.0-rc2 --service=true --db=postgresql --db-install=together \
   --db-method=container --db-password-file=/root/db.pw --db-admin-password-file=/root/admin.pw \
   --install-dir=/opt/yona --data-dir=/var/lib/yona
 ./yona-install.sh uninstall [--purge]
@@ -37,7 +25,7 @@ RHEL 8 계열(AlmaLinux 8, Rocky Linux 8)의 저장소에는 Java 25가 없으�
 
 ## 폐쇄 환경
 
-인터넷이 되는 곳에서 `yona-install.sh install --download-only --version=v2.0.0`으로 jar와 `.sha256`을 이 폴더에 받는다.
+인터넷이 되는 곳에서 `yona-install.sh install --download-only --version=v2.0.0-rc2`로 jar와 `.sha256`을 이 폴더에 받는다.
 이 폴더째 서버로 옮겨 같은 명령(`--offline`)을 실행한다. JDK와 DB 설치 파일은 받지 않는다.
 
 ## 구성
