@@ -169,7 +169,7 @@ flow_ask_install() {
         methods="$(db_methods "$os" "$pkg" "$type")"
         case "$methods" in
           container) ans_has db.method || ans_set db.method container ;;
-          *) ask_choice db.method prompt.db_method "$methods" container || return 2 ;;
+          *) ask_choice db.method prompt.db_method "$methods" "$(db_method_default "$methods")" || return 2 ;;
         esac
         ask_text db.name prompt.db_name yona optional || return 2
         ask_text db.user prompt.db_user yona optional || return 2

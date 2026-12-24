@@ -87,3 +87,27 @@ feed() { printf '%s\n' "$@" > "$TMP_DIR/input"; export YI_INPUT="$TMP_DIR/input"
   run ask_text b.key prompt.test ""
   [ "$status" -ne 0 ]
 }
+
+@test "질문을 시작한 뒤에도 오류 메시지가 표준 오류로 나온다" {
+  printf 'x\n' > "$TMP_DIR/in"
+  ( YI_INPUT="$TMP_DIR/in"; prompt_open; echo visible >&2 ) 2> "$TMP_DIR/err"
+  [ "$(cat "$TMP_DIR/err")" = "visible" ]
+}
+
+@test "비밀번호 임시 폴더는 하나만 만들고 끝날 때 지운다" {
+  unset YI_SECRET_DIR; export TMPDIR="$TMP_DIR/t"; mkdir -p "$TMPDIR"
+  feed pw-one pw-one pw-two pw-two
+  ask_secret a.pw prompt.secret; ask_secret b.pw prompt.secret
+  [ "$(ls "$TMPDIR" | wc -l)" -eq 1 ]
+  [ "$(cat "$(ans_get a.pw)")" = "pw-one" ]
+  secret_clean
+  [ "$(ls "$TMPDIR" | wc -l)" -eq 0 ]
+}
+
+@test "밖에서 정한 비밀번호 폴더는 지우지 않는다" {
+  mkdir -p "$YI_SECRET_DIR"
+  feed pw-one pw-one
+  ask_secret a.pw prompt.secret
+  secret_clean
+  [ -d "$YI_SECRET_DIR" ]
+}

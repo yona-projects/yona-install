@@ -3,22 +3,30 @@
 # 시험에서는 `YI_INPUT` 파일로 대신 준다. 이미 답이 있으면(옵션, 답 파일, 환경 변수) 묻지 않고,
 # `--yes`(비대화형)이면 질문하지 않는다(기본값을 써도 되는 항목만 기본값을 쓴다).
 
-# 비밀번호를 담을 임시 폴더이다. 시험에서 `YI_SECRET_DIR`로 바꾼다.
+# 비밀번호를 담을 임시 폴더를 만들어 `YI_SECRET_DIR`에 담는다. 시험에서 `YI_SECRET_DIR`로 바꾼다.
+# 값을 남겨야 끝날 때 지울 수 있으므로 `$(...)` 안에서 부르지 않는다.
 _yi_secret_dir() {
   if [ -z "${YI_SECRET_DIR:-}" ]; then
     YI_SECRET_DIR="$(mktemp -d "${TMPDIR:-/tmp}/yona-install-secrets.XXXXXX")"
+    YI_SECRET_DIR_CREATED=1
     chmod 700 "$YI_SECRET_DIR"
   fi
   mkdir -p "$YI_SECRET_DIR"
   chmod 700 "$YI_SECRET_DIR"
-  printf '%s' "$YI_SECRET_DIR"
+}
+
+# 이 실행이 만든 비밀번호 임시 폴더를 지운다. 어떻게 끝나든 불리도록 yona-install.sh가 EXIT에 건다.
+secret_clean() {
+  [ "${YI_SECRET_DIR_CREATED:-}" = "1" ] && [ -n "${YI_SECRET_DIR:-}" ] && rm -rf "$YI_SECRET_DIR"
+  return 0
 }
 
 # 입력 파일을 연다(파일 기술자 9). 열 수 없으면 실패한다.
 prompt_open() {
   local input="${YI_INPUT:-/dev/tty}"
   [ "${YI_PROMPT_OPEN:-}" = "$input" ] && return 0
-  exec 9<"$input" 2>/dev/null || return 1
+  # `exec`에 직접 2>/dev/null을 붙이면 이후의 모든 오류 메시지가 사라진다. 묶음에 붙여 여는 동안만 버린다.
+  { exec 9<"$input"; } 2>/dev/null || return 1
   YI_PROMPT_OPEN="$input"
 }
 
@@ -140,7 +148,8 @@ ask_secret() {
       printf '%s (%s): ' "$(msg "$msgkey")" "$(msg prompt.again)"
       if [ -t 9 ]; then IFS= read -r -s -u 9 second || return 1; printf '\n'; else _yi_read_line || return 1; second="$YI_LINE"; fi
       if [ "$first" = "$second" ]; then
-        file="$(_yi_secret_dir)/$(yi_key "$key")"
+        _yi_secret_dir
+        file="$YI_SECRET_DIR/$(yi_key "$key")"
         ( umask 077; printf '%s\n' "$first" > "$file" )
         ans_set "$key" "$file"
         return 0

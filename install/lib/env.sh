@@ -97,3 +97,12 @@ db_methods() {
     *) printf 'container' ;;
   esac
 }
+
+# docker나 podman 명령이 있으면 참이다.
+yi_has_container_tool() { command -v docker >/dev/null 2>&1 || command -v podman >/dev/null 2>&1; }
+
+# DB 설치 방법의 기본값이다: 컨테이너 도구가 없고 시스템 패키지로 설치할 수 있으면 package. 사용법: db_method_default "<방법...>"
+db_method_default() {
+  case " $1 " in *" package "*) yi_has_container_tool || { printf 'package'; return 0; } ;; esac
+  printf 'container'
+}

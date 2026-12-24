@@ -11,4 +11,7 @@ for f in common messages answers releases render plan preflight record env promp
   # shellcheck disable=SC1090
   . "$YI_DIR/lib/$f.sh"
 done
+trap secret_clean EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 flow_main "$@"

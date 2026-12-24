@@ -82,3 +82,11 @@ detect_with() { YI_UNAME=Linux YI_OS_RELEASE="$BATS_TEST_DIRNAME/fixtures/os/$1"
   [ "$(db_methods mac brew postgresql)" = "container" ]
   [ "$(db_methods linux apt h2)" = "" ]
 }
+
+@test "docker와 podman이 없으면 DB 설치 방법의 기본값은 시스템 패키지이다" {
+  yi_has_container_tool() { return 1; }
+  [ "$(db_method_default "container package")" = "package" ]
+  [ "$(db_method_default "container")" = "container" ]
+  yi_has_container_tool() { return 0; }
+  [ "$(db_method_default "container package")" = "container" ]
+}

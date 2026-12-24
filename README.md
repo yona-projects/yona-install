@@ -61,7 +61,7 @@ cd yona-install
 BATS_BIN=/path/to/bats YONA_JAR=/path/to/yona.jar install/test/run-all.sh   # shellcheck, bats, bash 3.2, Pester, 통합 시험
 ```
 
-시험하지 못한 것(Windows와 macOS 실기, dnf와 MariaDB 시스템 패키지, systemd 재부팅, 실제 v1.6 이관)은 [docs/install-scripts.md](docs/install-scripts.md)의 3절에 있습니다.
+시험하지 못한 것(Windows와 macOS 실기, dnf와 MariaDB 시스템 패키지, 실제 v1.6 이관)은 [docs/install-scripts.md](docs/install-scripts.md)의 3절에 있습니다.
 
 ## 라이선스
 Yona와 같은 Apache License 2.0을 따릅니다.
@@ -128,7 +128,7 @@ See [install/README.md](install/README.md) for usage, [docs/design.md](docs/desi
 ## Tests and limits
 
 `install/test/run-all.sh` runs shellcheck, bats, a bash 3.2 compatibility check, Pester and (with `YONA_JAR`) container integration tests.
-Not verified: real Windows and macOS hosts, dnf and MariaDB system packages, systemd reboots, a real v1.6 migration (see section 3 of [docs/install-scripts.md](docs/install-scripts.md)).
+Not verified: real Windows and macOS hosts, dnf and MariaDB system packages, a real v1.6 migration (see section 3 of [docs/install-scripts.md](docs/install-scripts.md)).
 
 ## License
 Apache License 2.0, same as Yona.
