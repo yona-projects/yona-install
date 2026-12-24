@@ -4,7 +4,7 @@
 # 외부 명령은 시험에서 PATH 앞의 가짜 실행 파일로 대신할 수 있다.
 
 # 필요한 JDK의 주 버전이다.
-YI_MIN_JAVA=21
+YI_MIN_JAVA=25
 
 # `java -version`의 첫 출력에서 주 버전을 읽는다(`1.8.0`은 8). 사용법: java_major_of <출력 문자열>
 java_major_of() {
@@ -25,7 +25,7 @@ _yi_java_major() {
   java_major_of "$("$1" -version 2>&1 | head -1)"
 }
 
-# JDK 21 이상을 찾는다. 후보는 `env.java`, `JAVA_HOME`, PATH의 java, SDKMAN의 현재 JDK이다.
+# JDK 25 이상을 찾는다. 후보는 `env.java`, `JAVA_HOME`, PATH의 java, SDKMAN의 현재 JDK이다.
 # 찾으면 경로를 `env.java`에 담고 `env.need_jdk`를 false로 둔다. 없으면 FAIL을 출력한다.
 pf_java() {
   local cand path major best=""

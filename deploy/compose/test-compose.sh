@@ -31,6 +31,13 @@ check("SSH 덧붙임은 내장 서버만 켠다(시스템 sshd 연동 없음)", 
 for n in ("postgres", "mariadb", "h2"):
     e = open(f"{d}/env/{n}.env").read()
     check(f"env/{n}.env에 YONA_VERSION과 YONA_DB_URL이 있다", "YONA_VERSION=" in e and "YONA_DB_URL=" in e)
+df = open(f"{d}/../docker/Dockerfile").read()
+base = re.search(r"^FROM eclipse-temurin:(\d+)-jre", df, re.M)
+check("이미지의 Java가 25 이상이다(jar의 클래스 파일이 Java 25용이다)", bool(base) and int(base.group(1)) >= 25)
+check("상태 검사가 쓰는 curl을 이미지에 설치한다(Java 25 기본 이미지에는 없다)", re.search(r"apt-get install[^\n]*\bcurl\b", df) is not None)
+for n in ("postgres", "mariadb", "h2"):
+    e = open(f"{d}/env/{n}.env").read()
+    check(f"env/{n}.env가 비루트 컨테이너가 읽을 수 있는 비밀번호 파일 권한을 안내한다", "chmod 700 secrets" in e and "chmod 444 secrets/" in e and "chmod 600" not in e)
 sys.exit(fail)
 PY
 rc=$?

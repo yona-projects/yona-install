@@ -23,9 +23,9 @@ PY
   export YONA_RELEASES_URL="file://$TMP_DIR/releases.json"
   export LANG=C LC_ALL=C
   export YI_EUID=1000
-  # 이 컴퓨터의 JDK와 상관없이 21이 있는 것으로 시험한다
+  # 이 컴퓨터의 JDK와 상관없이 25가 있는 것으로 시험한다
   mkdir -p "$TMP_DIR/bin"
-  printf '#!/bin/sh\necho "openjdk version \\"21.0.2\\" 2026-01-01" >&2\n' > "$TMP_DIR/bin/java"; chmod +x "$TMP_DIR/bin/java"
+  printf '#!/bin/sh\necho "openjdk version \\"25.0.2\\" 2026-01-20" >&2\n' > "$TMP_DIR/bin/java"; chmod +x "$TMP_DIR/bin/java"
   export PATH="$TMP_DIR/bin:$PATH"
   YI="$YI_DIR/yona-install.sh"
 }

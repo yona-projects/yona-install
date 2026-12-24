@@ -8,7 +8,7 @@ setup() {
   "$YI_DIR/build-release.sh" "$TMP_DIR/dist" >/dev/null
   export YI_EUID=1000
   mkdir -p "$TMP_DIR/bin"
-  printf '#!/bin/sh\necho "openjdk version \\"21.0.2\\" 2026-01-01" >&2\n' > "$TMP_DIR/bin/java"; chmod +x "$TMP_DIR/bin/java"
+  printf '#!/bin/sh\necho "openjdk version \\"25.0.2\\" 2026-01-20" >&2\n' > "$TMP_DIR/bin/java"; chmod +x "$TMP_DIR/bin/java"
   export PATH="$TMP_DIR/bin:$PATH" LANG=C LC_ALL=C YI_SYSTEM_RECORD_DIR="$TMP_DIR/sysrec"
   # 가짜 릴리스: 설치 묶음, jar, 둘의 digest
   printf 'JAR' > "$TMP_DIR/yona-2.0.0.jar"

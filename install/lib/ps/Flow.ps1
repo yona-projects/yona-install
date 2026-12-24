@@ -6,7 +6,7 @@ Set-StrictMode -Version 2.0
 $ProgressPreference = 'SilentlyContinue'
 
 $script:OnWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or ((Get-Variable IsWindows -ValueOnly -ErrorAction SilentlyContinue) -eq $true)
-$script:YiMinJava = 21
+$script:YiMinJava = 25
 
 # 출력은 콘솔에 쓰고 시험이 읽을 수 있게 기록 버퍼(`$script:YiLog`)에도 남긴다.
 $script:YiLog = New-Object System.Collections.Generic.List[string]

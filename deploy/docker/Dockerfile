@@ -2,10 +2,15 @@
 # 빌드: docker build -f deploy/docker/Dockerfile --build-arg JAR=<빌드 컨텍스트 안의 jar 경로> -t yona:<버전> <컨텍스트>
 #   릴리스에 올라간 jar를 그대로 복사한다(릴리스 jar와 이미지의 내용을 같게 한다).
 # 설정은 환경 변수로 준다(스프링의 규칙: 점은 밑줄로, 대문자). 예: YONA_DATA_DIR, SERVER_PORT, SPRING_DATASOURCE_URL.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 ARG JAR=yona.jar
 ARG UID=10001
+
+# HEALTHCHECK와 compose의 상태 검사가 curl을 쓴다. Java 25 기본 이미지에는 curl이 없다.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
+ && rm -rf /var/lib/apt/lists/*
 
 # 전용 비루트 계정과 데이터 폴더. 새 이름 있는 볼륨은 이미지 폴더의 소유권을 이어받으므로 /data를 계정 소유로 둔다.
 RUN groupadd --gid "${UID}" yona \

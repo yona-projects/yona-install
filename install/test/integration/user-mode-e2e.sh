@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 진짜 Yona jar로 일반 사용자(서비스 없음, H2, 같은 폴더의 jar = 폐쇄 환경 방식) 설치를 끝까지 확인한다:
 # 설치, 시작, 상태 확인(UP), 결과 문서, 시작 스크립트의 중지, 제거.
-# 사용법: user-mode-e2e.sh <yona jar 경로> [이미지, 기본 eclipse-temurin:21-jre]
+# 사용법: user-mode-e2e.sh <yona jar 경로> [이미지, 기본 eclipse-temurin:25-jre]
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 YI_DIR="$(cd "$HERE/../.." && pwd)"
 JAR="${1:?yona jar 경로}"
-IMAGE="${2:-eclipse-temurin:21-jre}"
+IMAGE="${2:-eclipse-temurin:25-jre}"
 VERSION_NAME="$(basename "$JAR" .jar)"; VERSION_NAME="${VERSION_NAME#yona-}"
 docker run --rm --user 1000:1000 -e HOME=/tmp/home \
   -v "$YI_DIR:/src:ro" -v "$JAR:/jar/yona-$VERSION_NAME.jar:ro" "$IMAGE" bash -c '

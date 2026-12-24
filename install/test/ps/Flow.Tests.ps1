@@ -93,9 +93,9 @@ Describe 'PowerShell 흐름' {
         BeforeEach {
             [System.IO.File]::WriteAllText("$script:Tmp/yona-2.0.0.jar", 'JAR')
             $env:YI_SYSTEM_RECORD_DIR = "$script:Tmp/sysrec"
-            # 이 컴퓨터의 JDK와 상관없이 21이 있는 것으로 시험한다(리눅스의 pwsh에서만 쓸 수 있는 가짜 실행 파일)
+            # 이 컴퓨터의 JDK와 상관없이 25가 있는 것으로 시험한다(리눅스의 pwsh에서만 쓸 수 있는 가짜 실행 파일)
             New-Item -ItemType Directory "$script:Tmp/jdk/bin" -Force | Out-Null
-            [System.IO.File]::WriteAllText("$script:Tmp/jdk/bin/java", "#!/bin/sh`necho 'openjdk version `"21.0.2`" 2026-01-01' >&2`n")
+            [System.IO.File]::WriteAllText("$script:Tmp/jdk/bin/java", "#!/bin/sh`necho 'openjdk version `"25.0.2`" 2026-01-20' >&2`n")
             chmod +x "$script:Tmp/jdk/bin/java"
             $env:JAVA_HOME = "$script:Tmp/jdk"; $env:YI_NO_PATH_JAVA = '1'
             $script:YiLog.Clear()

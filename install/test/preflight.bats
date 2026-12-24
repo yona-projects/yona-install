@@ -29,8 +29,8 @@ stub() { # 이름 본문
   [ "$(java_major_of 'openjdk version "25.0.5" 2026-07-21')" = "25" ]
 }
 
-@test "JDK 21 이상이 있으면 경로를 env.java에 담고 통과한다" {
-  stub java 'echo "openjdk version \"21.0.2\" 2026-01-01" >&2'
+@test "JDK 25 이상이 있으면 경로를 env.java에 담고 통과한다" {
+  stub java 'echo "openjdk version \"25.0.2\" 2026-01-20" >&2'
   run pf_java
   [ "$status" -eq 0 ]
   pf_java >/dev/null
@@ -38,11 +38,12 @@ stub() { # 이름 본문
 }
 
 @test "JDK가 낮으면 실패하고 필요한 버전을 알린다" {
-  stub java 'echo "openjdk version \"17.0.15\" 2025-04-15" >&2'
+  stub java 'echo "openjdk version \"21.0.11\" 2026-04-21" >&2'
   run pf_java
   [ "$status" -ne 0 ]
   [[ "$output" == *"FAIL|java|"* ]]
-  [[ "$output" == *"17"* ]]
+  [[ "$output" == *"21"* ]]
+  [[ "$output" == *"25"* ]]
 }
 
 @test "JDK가 없으면 실패한다" {
@@ -53,7 +54,7 @@ stub() { # 이름 본문
 
 @test "SDKMAN의 JDK도 찾는다" {
   mkdir -p "$HOME/.sdkman/candidates/java/current/bin"
-  printf '#!/bin/sh\necho "openjdk version \\"21.0.11\\" 2026-04-21" >&2\n' > "$HOME/.sdkman/candidates/java/current/bin/java"
+  printf '#!/bin/sh\necho "openjdk version \\"25.0.5\\" 2026-07-21" >&2\n' > "$HOME/.sdkman/candidates/java/current/bin/java"
   chmod +x "$HOME/.sdkman/candidates/java/current/bin/java"
   YI_NO_PATH_JAVA=1 JAVA_HOME="" run pf_java
   [ "$status" -eq 0 ]

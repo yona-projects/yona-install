@@ -159,8 +159,8 @@ EOS
 # JDK를 패키지로 설치한다(설치자가 동의했을 때).
 _yi_apply_jdk() {
   case "$(ans_get env.pkg apt)" in
-    apt) printf '\nstep jdk\nDEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-21-jre-headless || die jdk\n' ;;
-    dnf) printf '\nstep jdk\ndnf install -y java-21-openjdk-headless || die jdk\n' ;;
+    apt) printf '\nstep jdk\nDEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-25-jre-headless || die jdk\n' ;;
+    dnf) printf '\nstep jdk\ndnf install -y java-25-openjdk-headless || die jdk\n' ;;
   esac
 }
 
