@@ -205,10 +205,17 @@ pf_network() {
   return 0
 }
 
+# curl이 있는지 점검한다. 폐쇄 환경에서도 시작한 서버의 상태 확인에 쓴다. 없으면 상태 확인이 끝까지 실패해 설치를 되돌리게 된다.
+pf_curl() {
+  [ "${YI_NO_CURL:-}" != "1" ] && command -v curl >/dev/null 2>&1 && return 0
+  printf 'FAIL|curl|curl was not found\n'
+  return 1
+}
+
 # 모든 점검을 돌려 출력을 모으고 FAIL이 있으면 실패한다. 사용법: preflight_run
 preflight_run() {
   local rc=0 out
-  for check in pf_java pf_ports pf_disk pf_memory pf_privilege pf_secret_files pf_container; do
+  for check in pf_curl pf_java pf_ports pf_disk pf_memory pf_privilege pf_secret_files pf_container; do
     out="$($check)" || true
     [ -n "$out" ] && printf '%s\n' "$out"
     case "$out" in *FAIL\|*) rc=1 ;; esac

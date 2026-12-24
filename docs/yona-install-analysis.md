@@ -83,7 +83,7 @@ updated: 2026-11-20
 ## 4. Yona v2 개발과의 관계
 
 - **그대로 쓸 수 없다**
-  - v2는 Spring Boot이고 JDK 21 이상이다.
+  - v2는 Spring Boot이고 JDK 25 이상이다.
   - `bin/yona`와 `application.conf`가 없다.
   - DB는 H2, PostgreSQL, MariaDB, Cubrid 등이다.
   - 설정은 `application.yaml`과 `yona.*` 키이다.

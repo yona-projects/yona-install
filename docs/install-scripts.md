@@ -56,8 +56,9 @@ updated: 2026-12-24
 |---|---|---|
 | docker compose | 릴리스 jar로 만든 이미지로 PostgreSQL, MariaDB, H2 구성을 각각 `docker compose up -d` | 세 구성 모두 healthy, 환영 화면 확인 |
 | Helm | minikube(쿠버네티스 1.37)에 PostgreSQL과 ingress-nginx를 두고 배포 이름 `yona`로 설치 | HTTPS 인그레스로 관리자 설정, 재시작, 로그인, 프로젝트 만들기, 20MB `git push`, 내장 SSH(NodePort) 복제 통과 |
+| 설치 프로그램 | `eclipse-temurin:25-jre`의 일반 사용자로 rc2 jar 설치(폐쇄 환경 방식, H2), 시작, 상태 확인, 같은 버전 감지, 중지, 제거 | 통과 |
 
-이 시험이 잡은 결함(고쳤다): 2.0.0-rc2는 Java 25가 필요한데 이미지와 설치 프로그램이 21을 쓰던 문제, Java 25 기본 이미지에 `curl`이 없어 상태 검사가 늘 실패하던 문제, 서비스 계정 토큰이 `/run/secrets`의 비밀번호 볼륨과 겹쳐 파드가 시작하지 못하던 문제, 서비스 이름이 `yona`이면 `YONA_PORT` 환경 변수가 `yona.port` 설정으로 읽혀 시작하지 못하던 문제, 비밀번호 파일을 600으로 두라는 안내 때문에 비루트 컨테이너가 읽지 못하던 문제.
+이 시험이 잡은 결함(고쳤다): 2.0.0-rc2는 Java 25가 필요한데 이미지와 설치 프로그램이 21을 쓰던 문제, Java 25 기본 이미지에 `curl`이 없어 상태 검사가 늘 실패하던 문제, 서비스 계정 토큰이 `/run/secrets`의 비밀번호 볼륨과 겹쳐 파드가 시작하지 못하던 문제, 서비스 이름이 `yona`이면 `YONA_PORT` 환경 변수가 `yona.port` 설정으로 읽혀 시작하지 못하던 문제, 비밀번호 파일을 600으로 두라는 안내 때문에 비루트 컨테이너가 읽지 못하던 문제, `curl`이 없는 서버에서 상태 확인을 끝까지 기다린 뒤 이유 없이 설치를 되돌리던 문제(이제 사전 점검에서 알린다).
 
 시험이 잡은 실제 결함(고쳤다): `msg`의 `&` 치환, `$( )` 안의 `case`(bash 3.2), systemd의 `$` 해석, MariaDB 초기화 경쟁 상태, 컨테이너 DB의 바깥 포트가 안쪽 포트를 바꾸던 문제, 이관의 `application.properties`가 설치되지 않던 문제, PowerShell StrictMode의 초기화되지 않은 변수, compose YAML의 콜론.
 

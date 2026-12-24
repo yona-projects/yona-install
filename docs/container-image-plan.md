@@ -20,7 +20,7 @@ updated: 2026-11-20
 | 항목 | 값 | 근거 |
 |---|---|---|
 | 실행 형태 | Spring Boot 실행 jar 하나 | [fresh-install-guide.md](https://github.com/yona-projects/yona/blob/next/yona-v2-wiki/architecture/fresh-install-guide.md) |
-| Java | 21 이상 | 같은 문서 |
+| Java | 25 이상 | 같은 문서 |
 | 기본 포트 | 8080(`--server.port`) | 같은 문서 |
 | 데이터 디렉터리 | `yona.data-dir`. 저장소, 첨부, 비밀 키, 로그, SSH 호스트 키가 모두 여기에 쌓인다 | 같은 문서 |
 | 상태 확인 | `/-_-actuator/health`, `/-_-actuator/health/readiness`(DB와 데이터 디렉터리만 본다) | `application.yml` |
@@ -32,7 +32,7 @@ updated: 2026-11-20
 
 | 항목 | 제안 | 이유 |
 |---|---|---|
-| 베이스 이미지 | Java 21 JRE 이미지(예: Eclipse Temurin 21 JRE) | JDK는 필요 없다. 다만 이관용 H2 변환기는 JDK가 필요하니 이관은 이미지가 아니라 X-63에서 한다 |
+| 베이스 이미지 | Java 25 JRE 이미지(예: Eclipse Temurin 25 JRE) | JDK는 필요 없다. 다만 이관용 H2 변환기는 JDK가 필요하니 이관은 이미지가 아니라 X-63에서 한다 |
 | 빌드 방식 | 릴리스에 올라간 jar를 복사(권장) 또는 멀티 스테이지로 `./gradlew bootJar` | 릴리스 jar와 이미지의 내용을 같게 하려면 앞의 것이 낫다 |
 | 실행 사용자 | 비루트 전용 사용자 | 보안. 데이터 디렉터리의 소유권을 맞춰야 한다 |
 | 볼륨 | `/data`를 `yona.data-dir`로 쓰고 볼륨으로 선언 | 지우면 비밀 키와 저장소를 잃는다 |
@@ -46,7 +46,7 @@ updated: 2026-11-20
 
 ## 4. 구현 전에 확인한 것 (2026-11-20)
 
-`yona-2.0.0-SNAPSHOT.jar`(2026-11-17 빌드)를 호스트(Temurin 21.0.11)와 `eclipse-temurin:21-jre` 컨테이너에서 H2 파일 DB로 시작해 확인했다.
+`yona-2.0.0-SNAPSHOT.jar`(2026-11-17 빌드)를 호스트(Temurin 21.0.11)와 `eclipse-temurin:21-jre` 컨테이너에서 H2 파일 DB로 시작해 확인했다. Java 25로 올린 뒤의 시험은 [install-scripts.md](install-scripts.md) 2-1절에 있다.
 
 | 항목 | 결과 | 설계에 주는 영향 |
 |---|---|---|

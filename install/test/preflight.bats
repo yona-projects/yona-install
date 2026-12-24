@@ -205,6 +205,24 @@ print(s.getsockname()[1], flush=True); time.sleep(5)" > "$TMP_DIR/port" &
   [ "$(ans_get env.containers)" = "podman" ]
 }
 
+# --- curl ---
+
+@test "curl이 없으면 설치 전에 알리고 실패한다" {
+  YI_NO_CURL=1 run pf_curl
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"FAIL|curl|"* ]]
+  YI_NO_CURL=1 run preflight_run
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"FAIL|curl|"* ]]
+}
+
+@test "curl이 있으면 통과한다" {
+  stub curl 'exit 0'
+  run pf_curl
+  [ "$status" -eq 0 ]
+  [ -z "$output" ]
+}
+
 # --- 설치 기록과 이미 설치됨 ---
 
 @test "시스템 기록이 있으면 읽는다" {

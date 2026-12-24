@@ -30,6 +30,11 @@ irm https://github.com/yona-projects/yona/releases/latest/download/bootstrap.ps1
 모든 질문의 답은 옵션, 답 파일(`--answers=파일`), 환경 변수(`YONA_INSTALL_<키>`)로 미리 줄 수 있다(비대화형: `--yes`).
 비밀번호는 명령줄이 아니라 소유자만 읽는 파일로 준다. 필요한 답이 모자라면 아무것도 설치하지 않고 목록을 보인다.
 
+## Java
+
+Yona v2에는 Java 25 이상이 필요하다. 없으면 설치할지 묻고 배포본 패키지로 설치한다(비대화형은 `--install-jdk`).
+RHEL 8 계열(AlmaLinux 8, Rocky Linux 8)의 저장소에는 Java 25가 없으므로 [Eclipse Temurin 25](https://adoptium.net/temurin/releases/?version=25)를 먼저 설치하고 `JAVA_HOME`으로 알려 준다.
+
 ## 폐쇄 환경
 
 인터넷이 되는 곳에서 `yona-install.sh install --download-only --version=v2.0.0`으로 jar와 `.sha256`을 이 폴더에 받는다.
