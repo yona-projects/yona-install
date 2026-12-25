@@ -50,13 +50,7 @@ cd yona-install
 
 ## 컨테이너 배포
 
-이미지는 `ghcr.io/yona-projects/yona:2.0.0-rc2`(amd64, arm64)입니다.
-
-| 방식 | 위치 |
-|---|---|
-| Dockerfile(비루트, `/data` 볼륨, 읽기 전용 루트 가능) | [deploy/docker](deploy/docker/Dockerfile) |
-| docker compose(PostgreSQL, MariaDB 12.3.3, H2) | [deploy/compose](deploy/compose/docker-compose.yml) |
-| Helm 차트(복제본 1개 StatefulSet, 외부 DB 기본) | [deploy/helm/yona](deploy/helm/yona) |
+Dockerfile, docker compose, Helm 차트는 [yona 저장소의 deploy](https://github.com/yona-projects/yona/tree/next/deploy) 폴더에 있습니다.
 
 ## 시험
 
@@ -123,13 +117,7 @@ See [install/README.md](install/README.md) for usage, [docs/design.md](docs/desi
 
 ## Containers
 
-The image is `ghcr.io/yona-projects/yona:2.0.0-rc2` (amd64, arm64).
-
-| | |
-|---|---|
-| Dockerfile (non-root, `/data` volume, read-only root supported) | [deploy/docker](deploy/docker/Dockerfile) |
-| docker compose (PostgreSQL, MariaDB 12.3.3, H2) | [deploy/compose](deploy/compose/docker-compose.yml) |
-| Helm chart (single-replica StatefulSet, external database by default) | [deploy/helm/yona](deploy/helm/yona) |
+The Dockerfile, docker compose files and Helm chart are in the [deploy folder of the yona repository](https://github.com/yona-projects/yona/tree/next/deploy).
 
 ## Tests and limits
 

@@ -46,19 +46,15 @@ updated: 2026-12-24
 | 컨테이너 DB | 실제 docker로 PostgreSQL 16, MariaDB 12.3.3: 127.0.0.1 공개, 관리자 비밀번호로 DB와 사용자 생성, 사용자 접속, 인코딩과 정렬 규칙, 되돌리면 컨테이너와 볼륨 삭제 | 통과(두 번 반복) |
 | 한 줄 설치 | 가짜 릴리스(file://)로 받기, 검증, 풀기, 인자 전달, **변조하면 중단** | 통과 |
 | 이관 | 가짜 이관 스크립트로 호출 인자(`--v16-conf`, 데이터 폴더, `V16_TIMEZONE`), 변환된 속성 파일 설치, 실패 시 설치하지 않음 | 통과 |
-| Dockerfile(X-64) | 진짜 jar로 빌드: 비루트(10001), 읽기 전용 루트, 새 볼륨 소유권, HEALTHCHECK healthy, `docker stop` 종료 코드 143, 재생성 뒤 데이터 유지 | 통과 |
-| compose(X-65) | 구조 검증(YAML, latest 금지, 비밀번호 파일, 프로파일, 상태 확인). **같은 구성을 `docker run`으로**: PostgreSQL 16과 MariaDB 12.3.3에서 시작해 스키마(테이블 50개 초과) 생성, configtree로 비밀번호 파일 읽기(틀린 값이면 시작 실패), 환경 변수로 내장 SSH 켜기, MariaDB `utf8mb4_bin` | 통과 |
-| Helm(X-66) | `helm lint`, 값 조합별 `helm template`, 렌더링 규칙(복제본 1, 비루트, 읽기 전용 루트와 `/tmp`, 프로브, Secret을 파일로, 볼륨 보존), `kubectl --dry-run=client` | 통과 |
 
 ### 2-1. 2.0.0-rc2 배포 시험 (2026-12-24)
 
+Dockerfile, compose, Helm의 시험 결과는 배포 파일과 함께 yona 저장소로 옮겼다([이미지](https://github.com/yona-projects/yona/blob/next/yona-v2-wiki/architecture/container-image-plan.md), [compose](https://github.com/yona-projects/yona/blob/next/yona-v2-wiki/architecture/compose-deploy-plan.md), [Helm](https://github.com/yona-projects/yona/blob/next/yona-v2-wiki/architecture/helm-chart-plan.md)).
+
 | 시험 | 방법 | 결과 |
 |---|---|---|
-| docker compose | 릴리스 jar로 만든 이미지로 PostgreSQL, MariaDB, H2 구성을 각각 `docker compose up -d` | 세 구성 모두 healthy, 환영 화면 확인 |
-| Helm | minikube(쿠버네티스 1.37)에 PostgreSQL과 ingress-nginx를 두고 배포 이름 `yona`로 설치 | HTTPS 인그레스로 관리자 설정, 재시작, 로그인, 프로젝트 만들기, 20MB `git push`, 내장 SSH(NodePort) 복제 통과 |
 | 설치 프로그램 | `eclipse-temurin:25-jre`의 일반 사용자로 rc2 jar 설치(폐쇄 환경 방식, H2), 시작, 상태 확인, 같은 버전 감지, 중지, 제거 | 통과 |
 | 한 줄 설치 | systemd가 도는 Ubuntu 24.04에서 일반 사용자로 `curl ... \| bash`를 실행하고 질문에 답해 Java 25, PostgreSQL 16(패키지), Yona 서비스 설치. 재시작 뒤 자동 시작, 제거. 비대화형도 확인 | 통과 |
-| `ghcr.io` 이미지 | `ghcr.io/yona-projects/yona:2.0.0-rc2`(amd64, arm64)를 게시하고 로그인 없이 받아 `deploy/docker/test-image.sh`와 PostgreSQL compose 구성으로 시험. arm64는 에뮬레이터에서 시작과 첫 화면만 확인 | 통과 |
 
 이 시험이 잡은 결함(고쳤다): 2.0.0-rc2는 Java 25가 필요한데 이미지와 설치 프로그램이 21을 쓰던 문제, Java 25 기본 이미지에 `curl`이 없어 상태 검사가 늘 실패하던 문제, 서비스 계정 토큰이 `/run/secrets`의 비밀번호 볼륨과 겹쳐 파드가 시작하지 못하던 문제, 서비스 이름이 `yona`이면 `YONA_PORT` 환경 변수가 `yona.port` 설정으로 읽혀 시작하지 못하던 문제, 비밀번호 파일을 600으로 두라는 안내 때문에 비루트 컨테이너가 읽지 못하던 문제, `curl`이 없는 서버에서 상태 확인을 끝까지 기다린 뒤 이유 없이 설치를 되돌리던 문제(이제 사전 점검에서 알린다), `--install-jdk`를 줘도 사전 점검이 막고 대화형에서 묻지 않던 문제, 관리자의 umask가 077이면 서비스 계정이 설치 폴더와 jar를 읽지 못하던 문제, 되돌린 뒤에도 설치 기록이 남아 다시 설치할 수 없던 문제, 대화형으로 질문을 시작하면 이후의 오류 메시지가 모두 사라지던 문제, 입력한 비밀번호의 임시 파일이 `/tmp`에 남던 문제, 컨테이너 도구가 없는데 DB 설치 방법의 기본값이 컨테이너이던 문제.
 
@@ -72,5 +68,4 @@ updated: 2026-12-24
 - **시스템 sshd 연동에 필요한 `yona-ssh` 실행 파일과 Windows의 WinSW**는 아직 릴리스 자산이 아니다. 각각 `--ssh-helper`, 같은 폴더의 파일로 준다.
 - **v1.6 이관의 실제 실행**: 이관 스크립트는 가짜로 시험했다. 진짜 v1.6 데이터로 처음부터 끝까지는 돌리지 못했다(`v16-migration-guide.md`의 리허설은 이관 스크립트 자체의 시험이다).
 - **SQL Server와 Cubrid의 컨테이너 설치**: 환경 파일과 SQL은 만들고 렌더링을 시험했지만 실제 컨테이너로 끝까지 돌리지 못했다. Cubrid의 데이터베이스 생성은 이미지의 환경 변수(`CUBRID_DB`)에 기댄 가정이다.
-- **`podman compose` 호환**: 도구가 없어 하지 못했다.
-- **외부 접속이 필요한 부분**: 2-1절에서 실제 릴리스와 `ghcr.io` 이미지로 확인했다. v1.6 이관을 설치 프로그램으로 하려면 이관 스크립트와 H2 변환기도 릴리스 자산으로 올려야 한다.
+- **외부 접속이 필요한 부분**: 2-1절에서 실제 릴리스로 확인했다. v1.6 이관을 설치 프로그램으로 하려면 이관 스크립트와 H2 변환기도 릴리스 자산으로 올려야 한다.

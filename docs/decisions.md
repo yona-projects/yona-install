@@ -37,8 +37,9 @@
 - **확인한 사실**: MariaDB 12.3.3에서 DB 시험 60건이 통과했고(`lower_case_table_names=1` 불필요) 이관 리허설과 전체 시험은 하지 않았다. Mac과 Windows의 동작과 Podman의 부팅 자동 시작은 이 개발 컴퓨터에 없어 확인하지 못했다. 근거와 수치는 `roadmap.md`의 X-63 구간에 있다.
 - **v1.6에 없는 기능이라** `differences-from-v16.md`에는 구현할 때 기록한다. v1.6의 동작과 계약은 바꾸지 않는다.
 
-### D-147. 컨테이너 배포 방식(Dockerfile, docker-compose, Helm; X-64부터 X-66)의 방향 (선생님, 2026-11-20, 상태: 방향 결정, 구현 전)
+### D-147. 컨테이너 배포 방식(Dockerfile, docker-compose, Helm; X-64부터 X-66)의 방향 (선생님, 2026-11-20, 상태: 구현 완료, 2026-12-24에 yona 저장소로 옮김)
 
+- **옮김(2026-12-24, 선생님 제안)**: 배포 파일과 설계 문서는 yona 저장소의 [deploy](https://github.com/yona-projects/yona/tree/next/deploy)로 옮겼다. 이후의 결정은 그 저장소의 `yona-v2-wiki/decisions.md` D-153에 이어 적는다.
 - **질문**: 기본 설치(D-146) 외에 컨테이너와 쿠버네티스 배포를 어떻게 제공할 것인가.
 - **결정(선생님)**: 기본 설치 방법은 D-146이고, **Dockerfile(이미지, X-64), docker-compose(X-65), Helm(X-66)을 각각 별도 문서와 항목으로 둔다.** X-65와 X-66은 X-64 이미지에 의존한다.
 - **선택지와 결정**
