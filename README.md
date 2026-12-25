@@ -50,6 +50,8 @@ cd yona-install
 
 ## 컨테이너 배포
 
+이미지는 `ghcr.io/yona-projects/yona:2.0.0-rc2`(amd64, arm64)입니다.
+
 | 방식 | 위치 |
 |---|---|
 | Dockerfile(비루트, `/data` 볼륨, 읽기 전용 루트 가능) | [deploy/docker](deploy/docker/Dockerfile) |
@@ -120,6 +122,8 @@ Run `install --dry-run` first to see the plan without installing anything.
 See [install/README.md](install/README.md) for usage, [docs/design.md](docs/design.md) and [docs/decisions.md](docs/decisions.md) for the design (Korean), and [docs/install-scripts.md](docs/install-scripts.md) for the implementation and test results.
 
 ## Containers
+
+The image is `ghcr.io/yona-projects/yona:2.0.0-rc2` (amd64, arm64).
 
 | | |
 |---|---|
